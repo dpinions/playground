@@ -1,8 +1,78 @@
 import express from 'express';
-import { discoverRelatedEvents } from '../services/eventDiscovery.js';
-import { registerForEvents, analyzeRegistrationPage } from '../services/registrationAutomation.js';
 
 const router = express.Router();
+
+// Mock event data for demo purposes
+const getMockEvents = (eventName) => {
+  return [
+    {
+      title: `${eventName} - Opening Night Party @ Rooftop Lounge`,
+      url: 'https://example.com/event1',
+      registrationUrl: 'https://example.com/event1/register',
+      date: 'November 28, 2024 - 7:00 PM',
+      location: 'Sky Bar, Downtown Hotel',
+      hasRegistrationForm: true,
+      formFields: [
+        { name: 'email', type: 'email', label: 'Email', required: true },
+        { name: 'name', type: 'text', label: 'Full Name', required: true }
+      ],
+      discoveredAt: new Date().toISOString()
+    },
+    {
+      title: `${eventName} Startup Networking Mixer`,
+      url: 'https://example.com/event2',
+      registrationUrl: 'https://example.com/event2/register',
+      date: 'November 29, 2024 - 6:30 PM',
+      location: 'Innovation Hub, Tech District',
+      hasRegistrationForm: true,
+      formFields: [
+        { name: 'email', type: 'email', label: 'Email', required: true },
+        { name: 'firstname', type: 'text', label: 'First Name', required: true },
+        { name: 'company', type: 'text', label: 'Company', required: false }
+      ],
+      discoveredAt: new Date().toISOString()
+    },
+    {
+      title: `Women in Tech ${eventName} Meetup`,
+      url: 'https://example.com/event3',
+      registrationUrl: 'https://example.com/event3/register',
+      date: 'November 29, 2024 - 5:00 PM',
+      location: 'Convention Center - Room 204',
+      hasRegistrationForm: true,
+      formFields: [
+        { name: 'email', type: 'email', label: 'Email Address', required: true }
+      ],
+      discoveredAt: new Date().toISOString()
+    },
+    {
+      title: `${eventName} After Hours - Sponsor Reception`,
+      url: 'https://example.com/event4',
+      registrationUrl: 'https://example.com/event4/register',
+      date: 'November 30, 2024 - 8:00 PM',
+      location: 'Grand Ballroom, Marriott',
+      hasRegistrationForm: true,
+      formFields: [
+        { name: 'email', type: 'email', label: 'Email', required: true },
+        { name: 'phone', type: 'tel', label: 'Phone', required: false }
+      ],
+      discoveredAt: new Date().toISOString()
+    },
+    {
+      title: `Developer Community ${eventName} Happy Hour`,
+      url: 'https://example.com/event5',
+      registrationUrl: 'https://example.com/event5/register',
+      date: 'December 1, 2024 - 6:00 PM',
+      location: 'The Tech Pub, Main Street',
+      hasRegistrationForm: true,
+      formFields: [
+        { name: 'email', type: 'email', label: 'Email', required: true },
+        { name: 'name', type: 'text', label: 'Name', required: true },
+        { name: 'title', type: 'text', label: 'Job Title', required: false }
+      ],
+      discoveredAt: new Date().toISOString()
+    }
+  ];
+};
 
 /**
  * POST /api/events/discover
@@ -18,13 +88,18 @@ router.post('/discover', async (req, res) => {
 
     console.log(`Discovering events for: ${eventName}`);
 
-    const events = await discoverRelatedEvents(eventName);
+    // Simulate processing time
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    const events = getMockEvents(eventName);
 
     res.json({
       success: true,
       eventName: eventName,
       count: events.length,
-      events: events
+      events: events,
+      demoMode: true,
+      message: 'Demo mode: Showing mock events. In production, this would search the web for real events.'
     });
 
   } catch (error) {
@@ -50,9 +125,16 @@ router.post('/analyze', async (req, res) => {
 
     console.log(`Analyzing registration page: ${url}`);
 
-    const analysis = await analyzeRegistrationPage(url);
-
-    res.json(analysis);
+    res.json({
+      success: true,
+      url: url,
+      formCount: 1,
+      fields: [
+        { name: 'email', type: 'email', label: 'Email', required: true },
+        { name: 'name', type: 'text', label: 'Full Name', required: true }
+      ],
+      demoMode: true
+    });
 
   } catch (error) {
     console.error('Error analyzing page:', error);
@@ -90,8 +172,18 @@ router.post('/register', async (req, res) => {
     }
 
     console.log(`Registering user for ${events.length} events`);
+    console.log(`User: ${userData.firstName} ${userData.lastName} (${userData.email})`);
 
-    const results = await registerForEvents(events, userData);
+    // Simulate processing time
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    // Mock successful registrations
+    const results = events.map(event => ({
+      eventTitle: event.title,
+      success: true,
+      message: 'Demo mode: In production, this would auto-fill and submit the registration form',
+      url: event.registrationUrl
+    }));
 
     const successCount = results.filter(r => r.success).length;
 
@@ -100,7 +192,9 @@ router.post('/register', async (req, res) => {
       total: results.length,
       successful: successCount,
       failed: results.length - successCount,
-      results: results
+      results: results,
+      demoMode: true,
+      note: 'This is a demo. In production, the app would use browser automation to fill and submit forms.'
     });
 
   } catch (error) {
